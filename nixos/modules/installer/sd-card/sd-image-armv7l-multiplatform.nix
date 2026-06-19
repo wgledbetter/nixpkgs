@@ -45,11 +45,8 @@
           # TODO: check when/if this can be removed.
           enable_uart=1
 
-          [pi2]
           kernel=u-boot-rpi2.bin
 
-          [pi3]
-          kernel=u-boot-rpi3.bin
         '';
       in
       ''
