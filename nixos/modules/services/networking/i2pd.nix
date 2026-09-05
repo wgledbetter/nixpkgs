@@ -318,6 +318,68 @@ in
         '';
       };
 
+      udpServerTunnels = lib.mkOption {
+        description = ''
+          Free-form "udpserver" tunnels. Options are passed to `tunnels.conf`.
+          See <https://docs.i2pd.website/en/latest/user-guide/tunnels/#udp-tunnels>
+        '';
+        type = types.attrsOf (
+          types.submodule {
+            inherit freeformType;
+            options = {
+              host = lib.mkOption {
+                type = types.either types.str credType;
+                description = "IP address to forward traffic to";
+              };
+              port = lib.mkOption {
+                type = types.port;
+                description = "UDP port to forward traffic on";
+              };
+            };
+          }
+        );
+        default = { };
+        example = lib.literalExpression ''
+          {
+            "openvpn-simple-server" = {
+              host = "127.0.0.1";
+              port = 1194;
+            };
+          }
+        '';
+      };
+
+      udpClientTunnels = lib.mkOption {
+        description = ''
+          Free-form "udpclient" tunnels. Options are passed to `tunnels.conf`.
+          See <https://docs.i2pd.website/en/latest/user-guide/tunnels/#udp-tunnels>
+        '';
+        type = types.attrsOf (
+          types.submodule {
+            inherit freeformType;
+            options = {
+              destination = lib.mkOption {
+                type = types.either types.str credType;
+                description = "The I2P destination of a udpserver tunnel";
+              };
+              port = lib.mkOption {
+                type = types.port;
+                description = "Port to bind local UDP endpoint to";
+              };
+            };
+          }
+        );
+        default = { };
+        example = lib.literalExpression ''
+          {
+            "openvpn-client-simple" = {
+              destination = "something.b32.i2p";
+              port = 1194;
+            };
+          }
+        '';
+      };
+
       # TODO: Remove in NixOS 27.11
       mkSecret = lib.mkOption {
         type = types.anything;
@@ -406,6 +468,12 @@ in
           )
           // lib.mapAttrs' (k: v: lib.nameValuePair "server-${k}" (v // { "type" = "server"; })) (
             credSubstituteRec attr cfg.serverTunnels
+          )
+          // lib.mapAttrs' (k: v: lib.nameValuePair "udpclient-${k}" (v // { "type" = "udpclient"; })) (
+            credSubstituteRec attr cfg.udpClientTunnels
+          )
+          // lib.mapAttrs' (k: v: lib.nameValuePair "udpserver-${k}" (v // { "type" = "udpserver"; })) (
+            credSubstituteRec attr cfg.udpServerTunnels
           )
         );
       };
